@@ -1,0 +1,120 @@
+-- =========================================
+-- COMPANY DATABASE (Oracle Version)
+-- =========================================
+
+-- Create Department Table
+CREATE TABLE DEPARTMENT (
+    DNAME VARCHAR2(20),
+    DNUMBER NUMBER PRIMARY KEY,
+    MGRSSN VARCHAR2(20),
+    MGRSTARTDATE DATE
+);
+
+-- Create Employee Table
+CREATE TABLE EMPLOYEE (
+    FNAME VARCHAR2(20),
+    MINIT CHAR(1),
+    LNAME VARCHAR2(20),
+    SSN VARCHAR2(15) PRIMARY KEY,
+    BDATE DATE,
+    ADDRESS VARCHAR2(100),
+    SEX CHAR(1),
+    SALARY NUMBER,
+    SUPERSSN VARCHAR2(15),
+    DNO NUMBER,
+    CONSTRAINT FK_DEPARTMENT
+        FOREIGN KEY (DNO)
+        REFERENCES DEPARTMENT(DNUMBER)
+);
+
+-- =========================================
+-- Insert Data into Department
+-- =========================================
+
+INSERT INTO DEPARTMENT VALUES ('HR',1,NULL,DATE '2022-01-01');
+INSERT INTO DEPARTMENT VALUES ('IT',2,NULL,DATE '2022-02-01');
+INSERT INTO DEPARTMENT VALUES ('Finance',3,NULL,DATE '2022-03-01');
+INSERT INTO DEPARTMENT VALUES ('Marketing',4,NULL,DATE '2022-04-01');
+INSERT INTO DEPARTMENT VALUES ('Sales',5,NULL,DATE '2022-05-01');
+INSERT INTO DEPARTMENT VALUES ('Production',6,NULL,DATE '2022-06-01');
+INSERT INTO DEPARTMENT VALUES ('Admin',7,NULL,DATE '2022-07-01');
+INSERT INTO DEPARTMENT VALUES ('Research',8,NULL,DATE '2022-08-01');
+INSERT INTO DEPARTMENT VALUES ('Support',9,NULL,DATE '2022-09-01');
+INSERT INTO DEPARTMENT VALUES ('Logistics',10,NULL,DATE '2022-10-01');
+
+-- =========================================
+-- Insert Data into Employee
+-- =========================================
+
+INSERT INTO EMPLOYEE VALUES ('John','A','Smith','E001',DATE '1990-05-10','New York','M',50000,NULL,1);
+INSERT INTO EMPLOYEE VALUES ('Sarah','B','Johnson','E002',DATE '1988-03-12','Chicago','F',60000,'E001',2);
+INSERT INTO EMPLOYEE VALUES ('Michael','C','Brown','E003',DATE '1992-07-19','Texas','M',55000,'E001',3);
+INSERT INTO EMPLOYEE VALUES ('Emily','D','Davis','E004',DATE '1995-01-25','Florida','F',52000,'E002',4);
+INSERT INTO EMPLOYEE VALUES ('David','E','Wilson','E005',DATE '1987-09-14','Nevada','M',70000,'E002',5);
+INSERT INTO EMPLOYEE VALUES ('Jessica','F','Taylor','E006',DATE '1993-11-30','Ohio','F',48000,'E003',6);
+INSERT INTO EMPLOYEE VALUES ('Daniel','G','Anderson','E007',DATE '1991-04-18','Arizona','M',53000,'E003',7);
+INSERT INTO EMPLOYEE VALUES ('Laura','H','Thomas','E008',DATE '1989-08-21','Boston','F',61000,'E004',8);
+INSERT INTO EMPLOYEE VALUES ('James','I','Moore','E009',DATE '1994-12-05','Seattle','M',45000,'E005',9);
+INSERT INTO EMPLOYEE VALUES ('Sophia','J','Martin','E010',DATE '1996-06-15','Denver','F',47000,'E006',10);
+
+COMMIT;
+
+-- =========================================
+-- Display Tables
+-- =========================================
+
+SELECT * FROM DEPARTMENT;
+SELECT * FROM EMPLOYEE;
+
+-- =========================================
+-- Q1: 10% Salary Raise for Research Department
+-- =========================================
+
+SELECT E.FNAME, E.LNAME, 
+       E.SALARY * 1.1 AS INCREASED_SALARY
+FROM EMPLOYEE E
+JOIN DEPARTMENT D
+ON E.DNO = D.DNUMBER
+WHERE D.DNAME = 'Research';
+
+-- =========================================
+-- Q2: Salary Statistics for Finance Department
+-- =========================================
+
+SELECT
+SUM(E.SALARY) AS TOTAL,
+MAX(E.SALARY) AS MAXIMUM,
+MIN(E.SALARY) AS MINIMUM,
+AVG(E.SALARY) AS AVERAGE
+FROM EMPLOYEE E
+JOIN DEPARTMENT D
+ON E.DNO = D.DNUMBER
+WHERE D.DNAME = 'Finance';
+
+-- =========================================
+-- Q3: Employees Controlled by Department 5
+-- =========================================
+
+SELECT FNAME, LNAME
+FROM EMPLOYEE
+WHERE DNO = 5;
+
+-- =========================================
+-- Q4: Departments with At Least 2 Employees
+-- =========================================
+
+SELECT D.DNAME, COUNT(*) AS EMP_COUNT
+FROM EMPLOYEE E
+JOIN DEPARTMENT D
+ON E.DNO = D.DNUMBER
+GROUP BY D.DNUMBER, D.DNAME
+HAVING COUNT(*) >= 2;
+
+-- =========================================
+-- Q5: Employees Born in 1990s
+-- =========================================
+
+SELECT FNAME, LNAME, BDATE
+FROM EMPLOYEE
+WHERE BDATE BETWEEN DATE '1990-01-01'
+AND DATE '1999-12-31';
